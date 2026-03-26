@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Query – Learning Analytics Explorer{% endblock %}
+{% block nav_query %}nav-link--active{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- ── Query Header ──────────────────────────────── -->
+  <section class="query-section">
+    <div class="query-header">
+      <h1>Ask a <em>question</em></h1>
+      <p class="query-intro">
+        Enter a natural-language question about students, courses, attendance,
+        or assessments. AlloyDB AI will generate SQL and return results.
+      </p>
+    </div>
+
+    <!-- ── Form ──────────────────────────────────── -->
+    <form method="post" action="/query" id="query-form" class="query-form">
+      <div class="input-group">
+        <div class="textarea-wrap">
+          <textarea
+            id="question-input"
+            name="question"
+            rows="3"
+            placeholder="e.g. Which students in B.Tech CSE semester 3 have attendance below 75% in Data Structures?"
+            required
+          >{% if result %}{{ result.question }}{% endif %}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary" id="run-btn">
+          <span class="btn-text">Run Query</span>
+          <span class="btn-spinner hidden" id="spinner"></span>
+        </button>
+      </div>
+    </form>
+
+    <!-- ── Chips ─────────────────────────────────── -->
+    <div class="chips-section">
+      <span class="chips-label">Try an example</span>
+      <div class="chips-wrap">
+        {% for q in examples %}
+        <button type="button" class="chip" onclick="fillQuestion(this)">{{ q }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Results ─────────────────────────────────── -->
+  {% if result %}
+  <section class="results-section">
+
+    {% if result.error %}
+    <div class="result-card error-card">
+      <div class="card-header">
+        <h3>Error</h3>
+      </div>
+      <p style="color: var(--text-secondary); font-size: 0.9rem;">{{ result.error }}</p>
+    </div>
+    {% endif %}
+
+    {% if result.generated_sql %}
+    <div class="result-card sql-card">
+      <div class="card-header">
+        <h3>Generated SQL</h3>
+        <button type="button" class="copy-btn" onclick="copySQL()" title="Copy SQL">
+          <span id="copy-icon">📋</span> Copy
+        </button>
+      </div>
+      <pre id="sql-block"><code>{{ result.generated_sql }}</code></pre>
+    </div>
+    {% endif %}
+
+    {% if result.success %}
+    <div class="result-card table-card">
+      <div class="card-header">
+        <h3>Results</h3>
+        <span class="row-badge">{{ result.row_count }} row{{ 's' if result.row_count != 1 else '' }}</span>
+      </div>
+
+      {% if result.rows %}
+      <div class="table-wrap">
+        <table id="results-table">
+          <thead>
+            <tr>
+              {% for col in result.columns %}
+              <th>{{ col }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in result.rows %}
+            <tr>
+              {% for cell in row %}
+              <td>{{ cell if cell is not none else '—' }}</td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="no-data">No rows returned for this query.</p>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </section>
+  {% endif %}
+
+</div>
+{% endblock %}
