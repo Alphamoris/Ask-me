@@ -9,7 +9,7 @@ RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 FROM python:3.11-slim
 
 # Security: run as non-root
-RUN groupadd -r appuser && useradd -r -g appuser -s /sbin/nologin appuser
+RUN groupadd -r appuser && useradd -r -g appuser -m -d /home/appuser -s /usr/sbin/nologin appuser
 
 WORKDIR /app
 
@@ -21,6 +21,7 @@ COPY app/ ./app/
 COPY db/ ./db/
 
 # Switch to non-root user
+ENV HOME=/home/appuser
 USER appuser
 
 # Cloud Run injects PORT; default to 8080
